@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Доступные кружки</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        h1 {
+            width: 100%;
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            /* Тот самый градиент: светло-серый переходящий в голубовато-серый */
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            background-attachment: fixed; /* Чтобы фон не уезжал при прокрутке */
+            font-family: 'Inter', sans-serif;
+            padding: 40px 20px;
+        }
+
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center; /* Центрирует сетку и заголовок */
+        }
+
+        /* Контейнер для карточек */
+        .clubs-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 320px); /* 3 колонки по 320px */
+            gap: 30px;
+            justify-content: center; /* Центрирует колонки внутри сетки */
+            margin-top: 40px;
+        }
+
+        /* 1. Обновляем основной стиль карточки */
+        /* 1. Обновленная анимация появления */
+/* ОДНА нормальная анимация */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Карточка */
+        .card {
+            background: #fff;
+            padding: 35px 25px;
+            border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            border: 1px solid #f0f0f0;
+            aspect-ratio: 1 / 1;
+
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-sizing: border-box;
+
+            /* ПЛАВНОСТЬ */
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+
+            /* АНИМАЦИЯ */
+            opacity: 0;
+            animation: fadeInUp 0.6s ease forwards;
+
+            cursor: pointer;
+        }
+
+        /* Hover */
+        .card:hover {
+            transform: translateY(-8px) scale(1.05);
+            box-shadow: 0 20px 45px rgba(0,0,0,0.12);
+            border-color: #ddd;
+            z-index: 5;
+        }
+
+        /* Каскад */
+        .card:nth-child(1) { animation-delay: 0.1s; }
+        .card:nth-child(2) { animation-delay: 0.2s; }
+        .card:nth-child(3) { animation-delay: 0.3s; }
+        .card:nth-child(4) { animation-delay: 0.4s; }
+        .card:nth-child(5) { animation-delay: 0.5s; }
+        .card:nth-child(6) { animation-delay: 0.6s; }
+
+
+        .back-footer {
+            width: 100vw; /* Растягиваем на всю ширину экрана */
+            text-align: center;
+            margin: 60px 0 40px 0;
+            display: block;
+            clear: both;
+        }
+
+        .back-link {
+            color: #aaa;
+            text-decoration: none;
+            font-size: 15px;
+            transition: 0.3s;
+        }
+
+        .back-link:hover { color: #000; }
+
+
+        /* Адаптивность для мобилок */
+        @media (max-width: 1050px) {
+            .clubs-grid { grid-template-columns: repeat(2, 320px); }
+        }
+        @media (max-width: 700px) {
+            .clubs-grid { grid-template-columns: 1fr; }
+            .card { aspect-ratio: auto; width: 100%; }
+        }
+
+
+        .teacher-name {
+            font-size: 13px;
+            color: #b8b8b8;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        h3 {
+            font-size: 20px;
+            margin: 0 0 20px 0;
+            line-height: 1.3;
+            height: 52px;
+            overflow: hidden;
+        }
+
+        .details {
+            font-size: 14px;
+            margin-bottom: 25px;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .btn-join {
+            background-color: #0e0e0e;
+            color: white;
+            text-decoration: none;
+            padding: 12px 30px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            display: inline-block;
+            width: fit-content;
+            transition: 0.3s;
+        }
+
+        .btn-join:hover {
+            background-color: #0b0b0b;
+            transform: translateY(-2px);
+        }
+        /* Стиль для кнопки, когда студент уже записан */
+        /* Стиль для кнопки, когда студент уже записан */
+        .btn-join.signed {
+            background-color: #73f773; /* Светло-зеленый фон как на фото */
+            color: #fff;               /* Белый текст */
+            border: none;              /* УБИРАЕТ ТУ САМУЮ ЧЕРНУЮ РАМКУ */
+            cursor: default;
+            transform: none !important; 
+            outline: none;             /* На всякий случай убираем контур при клике */
+        }
+
+        .back-nav {
+            text-align: center;
+            margin-top: 50px;
+        }
+
+        .back-nav a {
+            color: #aaa;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        .back-container {
+            /* Эти 2 строки заставят кнопку упасть вниз, даже если она внутри сетки */
+            grid-column: 1 / 4; 
+            width: 100%;
+            
+            text-align: center;
+            margin-top: 60px;
+            margin-bottom: 40px;
+            display: block;
+        }
+
+        .back-link {
+            color: #888;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .back-link:hover {
+            color: #000; /* Становится черной при наведении */
+        }
+        .footer-nav {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            margin-top: 60px;
+        }
+        .club-description {
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            margin-bottom: 12px;
+            font-size: 14px; /* Сделаем чуть крупнее, чтобы читалось лучше */
+            color: #444;    /* Чуть темнее */
+            line-height: 1.4;
+        }
+
+        .club-description b {
+            color: #000; /* Слово "Тема:" будет чисто черным */
+        }
+        /* 1. Описываем анимацию выплывания */
+        
+
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Заголовок, который будет меняться -->
+        <h1 id="mainTitle">Кружки группы <span id="groupName">Загрузка...</span></h1>
+
+
+
+        <div class="clubs-grid" id="clubsGrid">
+            <!-- СТАЦИОНАРНЫЕ КРУЖКИ (ваши 6 штук) -->
+            <!-- Важно: класс карточки должен совпадать с тем, что вводит студент (маленькими буквами без пробелов) -->
+            
+            <!-- Добавьте сюда остальные свои 4 карточки по такому же принципу -->
+        </div>
+
+        <div class="back-footer">
+            <a href="registrationstud.html" class="back-link">← Назад к выбору группы</a>
+        </div>
+    </div>
+
+    <script>
+        // 1. ПОЛУЧАЕМ ДАННЫЕ СТУДЕНТА
+        const savedGroup = localStorage.getItem('userGroup') || "Не указана";
+        const studentName = localStorage.getItem('userName') || "Аноним";
+
+        // Отображаем группу в заголовке
+        document.getElementById('groupName').innerText = savedGroup;
+
+            // Чистим название группы для фильтрации (ТОП-102Б -> топ102б)
+            const groupFilter = savedGroup.toLowerCase().replace(/[- ]/g, '').trim();
+
+            // 2. ДОБАВЛЯЕМ КРУЖКИ ОТ УЧИТЕЛЯ
+            const dynamicClubs = JSON.parse(localStorage.getItem('allClubs')) || [];
+            const grid = document.getElementById('clubsGrid');
+            const bookings = JSON.parse(localStorage.getItem('allBookings')) || [];
+
+        dynamicClubs.forEach((club, index) => { // Добавили index для очереди анимации
+            const card = document.createElement('div');
+            card.className = `card ${club.group}`;
+            
+            // ДОБАВИЛИ ЭТО: Новые кружки выплывают по очереди после первых шести
+            // Было 0.1, стало 0.05 — теперь они вылетают пулей
+            card.style.animationDelay = `${(index + 7) * 0.03}s`; 
+ 
+
+            // Проверяем, записан ли уже студент
+            const isSigned = bookings.some(b => b.student === studentName && b.club === club.title);
+            const btnText = isSigned ? "Вы записаны" : "Записаться";
+            const btnClass = isSigned ? "btn-join signed" : "btn-join";
+            const btnStyle = isSigned ? "background-color: #90ee90; border: none; color: #fff;" : "";
+
+            card.innerHTML = `
+                <div class="teacher-name">${club.teacher}</div>
+                <h3>${club.title}</h3>
+                <div class="details">
+                    <div class="club-description">
+                        <b>Тема:</b> ${club.description ? club.description : 'не указана'}
+                    </div>
+                    <div><b>Дата:</b> ${club.date}</div>
+                    <div><b>Время:</b> ${club.time}</div>
+                    <div><b>Место:</b> ${club.place}</div>
+                </div>
+                <button onclick="signUp('${club.title}', '${club.teacher}', this)" class="${btnClass}" style="${btnStyle}">${btnText}</button>
+            `;
+            grid.appendChild(card);
+        });
+
+
+        // 3. ФИЛЬТРАЦИЯ (скрываем лишнее)
+        const allCards = document.querySelectorAll('.card');
+        allCards.forEach(card => {
+            if (card.classList.contains(groupFilter) || card.classList.contains('all')) {
+                card.style.display = 'flex';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+
+
+        // 4. ФУНКЦИЯ ЗАПИСИ И ОТМЕНЫ (Мгновенная)
+        function signUp(clubTitle, teacherName, btn) {
+            let currentBookings = JSON.parse(localStorage.getItem('allBookings')) || [];
+            const bookingIndex = currentBookings.findIndex(b => b.student === studentName && b.club === clubTitle);
+
+            if (bookingIndex !== -1) {
+                // ОТМЕНА
+                if (confirm("Вы хотите отменить запись?")) {
+                    currentBookings.splice(bookingIndex, 1);
+                    localStorage.setItem('allBookings', JSON.stringify(currentBookings));
+
+                    // Мгновенно меняем стиль
+                    btn.innerText = "Записаться";
+                    btn.classList.remove('signed');
+                    btn.style.backgroundColor = "#000";
+                    btn.style.color = "#fff";
+                }
+            } else {
+                // ЗАПИСЬ
+                currentBookings.push({
+                    student: studentName,
+                    group: savedGroup,
+                    club: clubTitle,
+                    teacher: teacherName
+                });
+                localStorage.setItem('allBookings', JSON.stringify(currentBookings));
+
+                // Мгновенно меняем стиль
+                btn.innerText = "Вы записаны";
+                btn.classList.add('signed');
+                btn.style.backgroundColor = "#90ee90";
+                btn.style.border = "none";
+                btn.style.color = "#fff";
+                
+                alert("Успешно! Вы записаны.");
+            }
+        }
+
+                // Проверяем, есть ли видимые карточки
+        const visibleCards = Array.from(allCards).filter(card => card.style.display === 'flex');
+        if (visibleCards.length === 0) {
+            const noClubsMsg = document.createElement('div');
+            noClubsMsg.innerHTML = `
+                <div style="text-align:center; margin-top:50px; color:#888;">
+                    <h2 style="font-size: 24px;">😢 Пока нет кружков для вашей группы</h2>
+                    <p>Загляните позже или уточните у старосты.</p>
+                </div>
+            `;
+            grid.after(noClubsMsg); // Вставляем сообщение после сетки
+        }
+        
+        
+
+    </script>
+</body>
+
+</html>

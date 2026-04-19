@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Регистрация Студента — УУНиТ</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .reg-card {
+            background: white;
+            padding: 50px 40px;
+            border-radius: 30px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.05);
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+        }
+
+        h2 {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 40px;
+            color: #000;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #888;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        input {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid #000;
+            border-radius: 15px;
+            font-size: 16px;
+            text-align: center;
+            box-sizing: border-box;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            border-color: #7b4dff; /* Подсветка при вводе */
+        }
+
+        .submit-btn {
+            background: #000;
+            color: #fff;
+            padding: 20px;
+            border: none;
+            border-radius: 100px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 15px;
+            width: 100%;
+            transition: 0.3s;
+        }
+
+        .submit-btn:hover {
+            background: #222;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .back {
+            display: block;
+            margin-top: 25px;
+            color: #bbb;
+            text-decoration: none;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        .back:hover {
+            color: #888;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="reg-card">
+        <h2>Студент</h2>
+        
+        <div class="input-group">
+            <input type="text" id="userName" placeholder="Введите ФИО">
+        </div>
+
+        <div class="input-group">
+            <input type="text" id="groupInput" placeholder="Введите группу">
+        </div>
+        
+        <button onclick="saveStudentData()" class="submit-btn">Показать доступные кружки</button>
+
+        <a href="index.html" class="back">назад</a>
+    </div>
+
+    <script>
+        function saveStudentData() {
+            const name = document.getElementById('userName').value.trim();
+            const groupInput = document.getElementById('groupInput').value.trim();
+            
+            // 1. Проверяем, заполнены ли оба поля
+            if (!name || !groupInput) {
+                alert("Пожалуйста, заполните ФИО и номер группы!");
+                return;
+            }
+
+            // 2. Список разрешенных групп
+            const allowedGroups = [
+                "ТОП-102Б", 
+                "ТОП-102б", 
+                "топ102б",
+                "топ-102б",
+                "ТОП-103Б",
+                "топ103б"
+            ];
+
+            // 3. Проверяем группу (игнорируя регистр)
+            const isAllowed = allowedGroups.some(g => g.toLowerCase() === groupInput.toLowerCase());
+
+            if (isAllowed) {
+                // 4. Если группа верная, сохраняем всё в память
+                localStorage.setItem('userName', name);
+                localStorage.setItem('userGroup', groupInput.toUpperCase()); // Сохраняем группу капсом
+                
+                // 5. Переходим на страницу с кружками
+                window.location.href = 'кружки.html'; 
+            } else {
+                // Если группы нет в списке
+                alert("Ошибка: Группа '" + groupInput + "' не найдена в списке разрешенных.");
+            }
+        }
+    </script>
+
+
+</body>
+</html>

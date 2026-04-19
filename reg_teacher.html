@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Вход для учителя</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .card { background: white; padding: 40px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); width: 350px; text-align: center; }
+        input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 10px; box-sizing: border-box; }
+        .btn { background: #000; color: #fff; border: none; padding: 15px; width: 100%; border-radius: 100px; cursor: pointer; font-weight: 600; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>Преподаватель</h2>
+        <input type="text" id="teacherName" placeholder="Ваше ФИО">
+        <button onclick="loginTeacher()" class="btn">Войти в кабинет</button>
+    </div>
+
+    <script>
+        function loginTeacher() {
+            const name = document.getElementById('teacherName').value;
+            if (name.trim()) {
+                localStorage.setItem('currentTeacher', name);
+                window.location.href = 'my_clubs.html'; // Переход к созданию
+            } else { alert("Введите имя"); }
+        }
+    </script>
+</body>
+</html>
