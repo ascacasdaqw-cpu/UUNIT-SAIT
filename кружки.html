@@ -250,118 +250,137 @@
         </div>
     </div>
 
-    <script>
-        // 1. ПОЛУЧАЕМ ДАННЫЕ СТУДЕНТА
-        const savedGroup = localStorage.getItem('userGroup') || "Не указана";
-        const studentName = localStorage.getItem('userName') || "Аноним";
 
-        // Отображаем группу в заголовке
+    <!-- Подключение Firebase -->
+    <script src="https://gstatic.com"></script>
+    <script src="https://gstatic.com"></script>
+
+    <script>
+        // 1. ИНИЦИАЛИЗАЦИЯ FIREBASE
+        const firebaseConfig = {
+            apiKey: "AIzaSyC_h61CMz1E5HB_AXowYzf7TzZryUeMjEg",
+            authDomain: "://firebaseapp.com",
+            databaseURL: "https://firebaseio.com",
+            projectId: "uunit-base",
+            storageBucket: "uunit-base.firebasestorage.app",
+            messagingSenderId: "200206039289",
+            appId: "1:200206039289:web:fe56b21055d4929a744a28"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        // 2. ДАННЫЕ СТУДЕНТА
+        const studentName = localStorage.getItem('userName') || "Аноним";
+        const savedGroup = localStorage.getItem('userGroup') || "Не указана";
+        const groupFilter = savedGroup.toLowerCase().replace(/[- ]/g, '').trim();
+        
         document.getElementById('groupName').innerText = savedGroup;
 
-            // Чистим название группы для фильтрации (ТОП-102Б -> топ102б)
-            const groupFilter = savedGroup.toLowerCase().replace(/[- ]/g, '').trim();
-
-            // 2. ДОБАВЛЯЕМ КРУЖКИ ОТ УЧИТЕЛЯ
-            const dynamicClubs = JSON.parse(localStorage.getItem('allClubs')) || [];
+        // 3. ЗАГРУЗКА КРУЖКОВ ИЗ ОБЛАКА
+        database.ref('allClubs').on('value', (snapshot) => {
+            const data = snapshot.val();
             const grid = document.getElementById('clubsGrid');
-            const bookings = JSON.parse(localStorage.getItem('allBookings')) || [];
+            grid.innerHTML = ''; // Очищаем перед обновлением
 
-        dynamicClubs.forEach((club, index) => { // Добавили index для очереди анимации
-            const card = document.createElement('div');
-            card.className = `card ${club.group}`;
-            
-            // ДОБАВИЛИ ЭТО: Новые кружки выплывают по очереди после первых шести
-            // Было 0.1, стало 0.05 — теперь они вылетают пулей
-            card.style.animationDelay = `${(index + 7) * 0.03}s`; 
- 
-
-            // Проверяем, записан ли уже студент
-            const isSigned = bookings.some(b => b.student === studentName && b.club === club.title);
-            const btnText = isSigned ? "Вы записаны" : "Записаться";
-            const btnClass = isSigned ? "btn-join signed" : "btn-join";
-            const btnStyle = isSigned ? "background-color: #90ee90; border: none; color: #fff;" : "";
-
-            card.innerHTML = `
-                <div class="teacher-name">${club.teacher}</div>
-                <h3>${club.title}</h3>
-                <div class="details">
-                    <div class="club-description">
-                        <b>Тема:</b> ${club.description ? club.description : 'не указана'}
-                    </div>
-                    <div><b>Дата:</b> ${club.date}</div>
-                    <div><b>Время:</b> ${club.time}</div>
-                    <div><b>Место:</b> ${club.place}</div>
-                </div>
-                <button onclick="signUp('${club.title}', '${club.teacher}', this)" class="${btnClass}" style="${btnStyle}">${btnText}</button>
-            `;
-            grid.appendChild(card);
-        });
-
-
-        // 3. ФИЛЬТРАЦИЯ (скрываем лишнее)
-        const allCards = document.querySelectorAll('.card');
-        allCards.forEach(card => {
-            if (card.classList.contains(groupFilter) || card.classList.contains('all')) {
-                card.style.display = 'flex';
-            } else {
-                card.style.display = 'none';
+            if (!data) {
+                showNoClubsMessage(grid);
+                return;
             }
-        });
 
+            // Получаем все записи студентов, чтобы проверить кнопки
+            database.ref('allBookings').once('value', (bookSnap) => {
+                const allBookings = bookSnap.val() || {};
+                let hasVisibleCards = false;
 
-        // 4. ФУНКЦИЯ ЗАПИСИ И ОТМЕНЫ (Мгновенная)
-        function signUp(clubTitle, teacherName, btn) {
-            let currentBookings = JSON.parse(localStorage.getItem('allBookings')) || [];
-            const bookingIndex = currentBookings.findIndex(b => b.student === studentName && b.club === clubTitle);
+                Object.keys(data).forEach((id, index) => {
+                    const club = data[id];
+                    
+                    // Фильтрация по группе
+                    if (club.group === groupFilter || club.group === 'all') {
+                        hasVisibleCards = true;
+                        const card = document.createElement('div');
+                        card.className = `card ${club.group}`;
+                        card.style.animationDelay = `${(index + 1) * 0.05}s`;
 
-            if (bookingIndex !== -1) {
-                // ОТМЕНА
-                if (confirm("Вы хотите отменить запись?")) {
-                    currentBookings.splice(bookingIndex, 1);
-                    localStorage.setItem('allBookings', JSON.stringify(currentBookings));
+                        // Проверяем, записан ли текущий студент
+                        const isSigned = Object.values(allBookings).some(b => 
+                            b.student === studentName && b.club === club.title
+                        );
+                        
+                        const btnText = isSigned ? "Вы записаны" : "Записаться";
+                        const btnClass = isSigned ? "btn-join signed" : "btn-join";
+                        const btnStyle = isSigned ? "background-color: #90ee90; color: #fff; border: none;" : "";
 
-                    // Мгновенно меняем стиль
-                    btn.innerText = "Записаться";
-                    btn.classList.remove('signed');
-                    btn.style.backgroundColor = "#000";
-                    btn.style.color = "#fff";
-                }
-            } else {
-                // ЗАПИСЬ
-                currentBookings.push({
-                    student: studentName,
-                    group: savedGroup,
-                    club: clubTitle,
-                    teacher: teacherName
+                        card.innerHTML = `
+                            <div class="teacher-name">${club.teacher}</div>
+                            <h3>${club.title}</h3>
+                            <div class="details">
+                                <div class="club-description"><b>Тема:</b> ${club.description || 'не указана'}</div>
+                                <div><b>Дата:</b> ${club.date}</div>
+                                <div><b>Время:</b> ${club.time}</div>
+                                <div><b>Место:</b> ${club.place}</div>
+                            </div>
+                            <button onclick="signUp('${club.title}', '${club.teacher}', this)" class="${btnClass}" style="${btnStyle}">${btnText}</button>
+                        `;
+                        grid.appendChild(card);
+                    }
                 });
-                localStorage.setItem('allBookings', JSON.stringify(currentBookings));
 
-                // Мгновенно меняем стиль
-                btn.innerText = "Вы записаны";
-                btn.classList.add('signed');
-                btn.style.backgroundColor = "#90ee90";
-                btn.style.border = "none";
-                btn.style.color = "#fff";
-                
-                alert("Успешно! Вы записаны.");
-            }
+                if (!hasVisibleCards) showNoClubsMessage(grid);
+            });
+        });
+
+        // 4. ФУНКЦИЯ ЗАПИСИ (ОБЛАЧНАЯ)
+        function signUp(clubTitle, teacherName, btn) {
+            database.ref('allBookings').once('value', (snap) => {
+                const data = snap.val() || {};
+                let bookingId = null;
+
+                // Ищем существующую запись
+                for (let id in data) {
+                    if (data[id].student === studentName && data[id].club === clubTitle) {
+                        bookingId = id;
+                        break;
+                    }
+                }
+
+                if (bookingId) {
+                    // ОТМЕНА ЗАПИСИ
+                    if (confirm("Вы хотите отменить запись?")) {
+                        database.ref('allBookings/' + bookingId).remove();
+                        btn.innerText = "Записаться";
+                        btn.classList.remove('signed');
+                        btn.style.backgroundColor = "#000";
+                        btn.style.color = "#fff";
+                    }
+                } else {
+                    // НОВАЯ ЗАПИСЬ
+                    const newBooking = {
+                        student: studentName,
+                        group: savedGroup,
+                        club: clubTitle,
+                        teacher: teacherName
+                    };
+                    database.ref('allBookings').push(newBooking);
+                    
+                    btn.innerText = "Вы записаны";
+                    btn.classList.add('signed');
+                    btn.style.backgroundColor = "#90ee90";
+                    btn.style.border = "none";
+                    btn.style.color = "#fff";
+                    alert("Успешно записаны в облако!");
+                }
+            });
         }
 
-                // Проверяем, есть ли видимые карточки
-        const visibleCards = Array.from(allCards).filter(card => card.style.display === 'flex');
-        if (visibleCards.length === 0) {
-            const noClubsMsg = document.createElement('div');
-            noClubsMsg.innerHTML = `
-                <div style="text-align:center; margin-top:50px; color:#888;">
+        // Сообщение, если кружков нет
+        function showNoClubsMessage(grid) {
+            grid.innerHTML = `
+                <div style="grid-column: 1/-1; text-align:center; margin-top:50px; color:#888;">
                     <h2 style="font-size: 24px;">😢 Пока нет кружков для вашей группы</h2>
                     <p>Загляните позже или уточните у старосты.</p>
-                </div>
-            `;
-            grid.after(noClubsMsg); // Вставляем сообщение после сетки
+                </div>`;
         }
-        
-        
-
     </script>
 </body>
 

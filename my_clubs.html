@@ -64,7 +64,21 @@
     </div>
 </div>
 
+
+<script src="https://gstatic.com"></script>
+<script src="https://gstatic.com"></script>
+
 <script>
+    const firebaseConfig = {
+        apiKey: "AIzaSyC_h61CMz1E5HB_AXowYzf7TzZryUeMjEg",
+        authDomain: "uunit-base.firebaseapp.com",
+        databaseURL: "https://firebaseio.com", // Ссылка на твою базу
+        projectId: "uunit-base",
+        storageBucket: "uunit-base.firebasestorage.app",
+        messagingSenderId: "200206039289",
+        appId: "1:200206039289:web:fe56b21055d4929a744a28"
+    };
+    
     function loadMyClubs() {
         const currentTeacher = localStorage.getItem('currentTeacher');
         const allClubs = JSON.parse(localStorage.getItem('allClubs')) || [];

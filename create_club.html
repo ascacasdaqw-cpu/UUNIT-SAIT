@@ -23,7 +23,25 @@
         <button onclick="addClub()" class="btn-save">Опубликовать кружок</button>
     </div>
 
+
+    <script src="https://gstatic.com"></script>
+    <script src="https://gstatic.com"></script>
+
     <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyC_h61CMz1E5HB_AXowYzf7TzZryUeMjEg",
+            authDomain: "uunit-base.firebaseapp.com",
+            databaseURL: "https://firebaseio.com", // Ссылка на твою базу
+            projectId: "uunit-base",
+            storageBucket: "uunit-base.firebasestorage.app",
+            messagingSenderId: "200206039289",
+            appId: "1:200206039289:web:fe56b21055d4929a744a28"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+
         const editIndex = localStorage.getItem('editIndex');
         const allClubs = JSON.parse(localStorage.getItem('allClubs')) || [];
 
@@ -45,27 +63,28 @@
             const clubData = {
                 teacher: localStorage.getItem('currentTeacher'),
                 title: document.getElementById('clubTitle').value,
-                // Добавили описание (темы занятий)
-                description: document.getElementById('clubDesc').value, 
+                description: document.getElementById('clubDesc').value,
                 group: document.getElementById('targetGroup').value.toLowerCase().replace(/[- ]/g, ''),
                 date: document.getElementById('clubDate').value,
                 time: document.getElementById('clubTime').value,
                 place: document.getElementById('clubPlace').value
             };
 
-            if (editIndex !== null) {
-                // Редактируем существующий
-                allClubs[editIndex] = clubData;
-                localStorage.removeItem('editIndex'); // Очищаем режим редактирования
+            // Если редактируем — обновляем старый, если нет — создаем новый
+            const editIndex = localStorage.getItem('editIndex');
+            if (editIndex) {
+                // Для редактирования в Firebase лучше использовать ID, 
+                // но для начала можно просто перезаписывать коллекцию или пушить новый
+                database.ref('allClubs').push(clubData); 
+                localStorage.removeItem('editIndex');
             } else {
-                // Добавляем новый
-                allClubs.push(clubData);
+                database.ref('allClubs').push(clubData);
             }
 
-            localStorage.setItem('allClubs', JSON.stringify(allClubs));
-            alert("Готово!");
+            alert("Кружок опубликован в облаке!");
             window.location.href = 'my_clubs.html';
         }
+
 
     </script>
 
